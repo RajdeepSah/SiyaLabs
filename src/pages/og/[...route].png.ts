@@ -24,6 +24,7 @@ const cards: Record<string, Card> = {
     title: 'Intelligent software, built with intention.',
   },
   services: { eyebrow: 'Services', title: 'What we build', subtitle: 'Five disciplines, delivered by one team.' },
+  research: { eyebrow: 'Research', title: 'Following the evidence.' },
   about: { eyebrow: 'About', title: 'We build technology that earns its place.' },
   contact: { eyebrow: 'Contact', title: 'Let’s build something intentional.' },
   privacy: { eyebrow: 'Legal', title: 'Privacy policy' },

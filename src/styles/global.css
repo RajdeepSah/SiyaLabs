@@ -39,6 +39,8 @@
     color-scheme: light;
     --header-h: 4rem;
     --gutter: clamp(1.25rem, 4vw, 2.5rem);
+    --section-y: clamp(5rem, 2.5rem + 8vw, 10rem);
+    --section-sm-y: clamp(4rem, 2rem + 6vw, 7.5rem);
   }
   @media (min-width: 48rem) {
     :root {
@@ -128,10 +130,10 @@
   }
 
   .section {
-    padding-block: clamp(5rem, 2.5rem + 8vw, 10rem);
+    padding-block: var(--section-y);
   }
   .section-sm {
-    padding-block: clamp(4rem, 2rem + 6vw, 7.5rem);
+    padding-block: var(--section-sm-y);
   }
 
   .on-pine {

@@ -1,0 +1,210 @@
+---
+/**
+ * Home: partner logos in a slow, seamless left-to-right loop, shown exactly as
+ * supplied, in their original colors.
+ *
+ * The track holds two identical halves. It starts shifted left by one half
+ * (-50%) and slides right to 0, then starts over: both ends show the same logos
+ * in the same places, so the restart is invisible. Each half repeats the logos
+ * until it is wider than the strip, so there is never a gap. Only the first set
+ * is exposed to assistive technology; every repeat is aria-hidden.
+ *
+ * Smooth on every device: the motion is a single transform animation that runs
+ * on the GPU compositor (no per-frame JavaScript, no layout or paint), the edge
+ * fades are plain overlays rather than a mask, and every logo loads up front so
+ * none pops in as it slides into view. The loop runs only with JavaScript
+ * (which powers the pause button) and without a reduced-motion preference;
+ * otherwise each logo shows once, in a static row. site.ts sets the duration
+ * for a steady speed and pauses the loop while it is off screen.
+ */
+import { Image } from 'astro:assets';
+import Icon from '../ui/Icon.astro';
+import { partners } from '../../data/partners';
+
+const MIN_PER_HALF = 8;
+const repeats = Math.max(1, Math.ceil(MIN_PER_HALF / partners.length));
+const half = Array.from({ length: repeats }, () => partners).flat();
+---
+
+<section class="partners" aria-labelledby="partners-title" data-marquee>
+  <div class="container-site">
+    <div class="strip" data-reveal>
+      <h2 id="partners-title" class="eyebrow label">Partners</h2>
+      <div class="viewport">
+        <div class="track" data-marquee-track>
+          {
+            [0, 1].map((copy) => (
+              <ul class="group" aria-hidden={copy === 1 ? 'true' : undefined}>
+                {half.map((partner, i) => {
+                  const repeat = copy === 1 || i >= partners.length;
+                  return (
+                    <li
+                      class="item"
+                      data-repeat={repeat ? '' : undefined}
+                      aria-hidden={copy === 0 && repeat ? 'true' : undefined}
+                    >
+                      <Image
+                        src={partner.logo}
+                        alt={repeat ? '' : partner.name}
+                        height={128}
+                        loading="eager"
+                        fetchpriority="low"
+                        class="logo"
+                      />
+                    </li>
+                  );
+                })}
+              </ul>
+            ))
+          }
+        </div>
+      </div>
+      <button type="button" class="toggle" data-marquee-toggle>
+        <Icon name="pause" class="icon-pause size-[1.125rem]" />
+        <Icon name="play" class="icon-play size-[1.125rem]" />
+        <span class="sr-only" data-marquee-label>Pause partner logos</span>
+      </button>
+    </div>
+  </div>
+</section>
+
+<style>
+  /* The section above ends with full .section padding and the one below starts
+     with .section-sm, so add the difference here to centre the strip. */
+  .partners {
+    padding-bottom: calc(var(--section-y) - var(--section-sm-y));
+  }
+  .strip {
+    --logo-h: clamp(1.875rem, 1.25rem + 1.6vw, 2.75rem);
+    --gap: clamp(2.5rem, 1.5rem + 3vw, 4.5rem);
+    display: grid;
+    grid-template-columns: 1fr auto;
+    grid-template-areas:
+      'label toggle'
+      'logos logos';
+    align-items: center;
+    gap: 1.25rem 2.5rem;
+    padding-block: clamp(1.5rem, 1rem + 1.5vw, 2.25rem);
+    border-block: 1px solid var(--color-line);
+  }
+  .label {
+    grid-area: label;
+  }
+  .viewport {
+    grid-area: logos;
+    min-width: 0;
+  }
+  .toggle {
+    grid-area: toggle;
+  }
+  @media (min-width: 64rem) {
+    .strip {
+      grid-template-columns: auto 1fr auto;
+      grid-template-areas: 'label logos toggle';
+    }
+  }
+
+  /* Static row: the default without JavaScript or with reduced motion. */
+  .track {
+    display: flex;
+  }
+  .group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1.25rem var(--gap);
+  }
+  .group[aria-hidden='true'],
+  .item[data-repeat] {
+    display: none;
+  }
+  .item {
+    display: flex;
+    flex-shrink: 0;
+  }
+  /* One height for every logo; width follows each logo's own proportions. */
+  .logo {
+    display: block;
+    width: auto;
+    max-width: none;
+    height: var(--logo-h);
+  }
+
+  .toggle {
+    display: none;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 999px;
+    box-shadow: inset 0 0 0 1px var(--color-line-strong);
+    cursor: pointer;
+    transition: box-shadow 0.2s ease;
+  }
+  .toggle:hover {
+    box-shadow: inset 0 0 0 1px var(--color-pine);
+  }
+  .toggle :global(.icon-play),
+  [data-paused] .toggle :global(.icon-pause) {
+    display: none;
+  }
+  [data-paused] .toggle :global(.icon-play) {
+    display: block;
+  }
+
+  /* The loop: JavaScript on, no reduced-motion preference. */
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.js) .viewport {
+      position: relative;
+      overflow: hidden;
+    }
+    /* Soft edges: ivory fades over both ends of the strip. */
+    :global(.js) .viewport::before,
+    :global(.js) .viewport::after {
+      content: '';
+      position: absolute;
+      z-index: 1;
+      top: 0;
+      bottom: 0;
+      width: 2.5rem;
+      pointer-events: none;
+    }
+    :global(.js) .viewport::before {
+      left: 0;
+      background: linear-gradient(90deg, var(--color-ivory), transparent);
+    }
+    :global(.js) .viewport::after {
+      right: 0;
+      background: linear-gradient(270deg, var(--color-ivory), transparent);
+    }
+    :global(.js) .track {
+      width: max-content;
+      will-change: transform;
+      animation: partners-loop var(--marquee-duration, 60s) linear infinite;
+    }
+    :global(.js) .group {
+      flex-wrap: nowrap;
+      /* The gap after the last logo, so both halves are equal; --snap (set by
+         site.ts) rounds each half up to a whole pixel. */
+      padding-right: calc(var(--gap) + var(--snap, 0px));
+    }
+    :global(.js) .group[aria-hidden='true'],
+    :global(.js) .item[data-repeat] {
+      display: flex;
+    }
+    :global(.js) .toggle {
+      display: inline-grid;
+    }
+    [data-paused] .track,
+    [data-offscreen] .track {
+      animation-play-state: paused;
+    }
+  }
+  @keyframes partners-loop {
+    from {
+      transform: translate3d(-50%, 0, 0);
+    }
+    to {
+      transform: translate3d(0, 0, 0);
+    }
+  }
+</style>

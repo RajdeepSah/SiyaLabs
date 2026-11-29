@@ -3,7 +3,9 @@
  * - reveal-on-scroll for below-the-fold content
  * - graphics animate only while visible
  * - services index: active row ↔ preview panel
+ * - partners strip: steady speed, pause button, paused while off screen
  * - header "scrolled" state, <dialog> mobile menu, hero pointer parallax
+ * - research: "Copy citation" buttons (shown only when the Clipboard API exists)
  */
 const root = document.documentElement;
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -45,6 +47,16 @@ function initReveal() {
 }
 
 function initGraphics() {
+  // The hero mark's idle motion pauses while it is off screen. Set this up
+  // first: the home page has no other observed graphics, so the early return
+  // below used to skip it and the hero animated forever.
+  const hero = document.querySelector('[data-hero-mark]');
+  if (hero && hasIO) {
+    new IntersectionObserver(([entry]) => {
+      hero.toggleAttribute('data-offscreen', !entry.isIntersecting);
+    }).observe(hero);
+  }
+
   const graphics = Array.from(document.querySelectorAll<SVGElement>('.gfx[data-animate]')).filter(
     (g) => !g.closest('[data-services-index]'),
   );
@@ -60,13 +72,6 @@ function initGraphics() {
     { threshold: 0.25 },
   );
   graphics.forEach((g) => io.observe(g));
-
-  const hero = document.querySelector('[data-hero-mark]');
-  if (hero) {
-    new IntersectionObserver(([entry]) => {
-      hero.toggleAttribute('data-offscreen', !entry.isIntersecting);
-    }).observe(hero);
-  }
 }
 
 function initServicesIndex() {
@@ -128,6 +133,50 @@ function initServicesIndex() {
   render();
 }
 
+function initMarquee() {
+  const root = document.querySelector<HTMLElement>('[data-marquee]');
+  const track = root?.querySelector<HTMLElement>('[data-marquee-track]');
+  const toggle = root?.querySelector<HTMLButtonElement>('[data-marquee-toggle]');
+  if (!root || !track || !toggle) return;
+  const label = toggle.querySelector('[data-marquee-label]');
+  const groups = Array.from(track.querySelectorAll<HTMLElement>('.group'));
+
+  // Round each half up to a whole pixel, so the second half starts on the same
+  // sub-pixel as the first and the restart is pixel-identical. Then time one
+  // loop (half the track) for the same speed however many logos there are.
+  const PX_PER_SECOND = 30;
+  let snap = 0;
+  const fit = () => {
+    const raw = groups[0].getBoundingClientRect().width - snap;
+    snap = Math.ceil(raw) - raw;
+    for (const group of groups) group.style.setProperty('--snap', `${snap}px`);
+    track.style.setProperty('--marquee-duration', `${((raw + snap) / PX_PER_SECOND).toFixed(2)}s`);
+  };
+  fit();
+  // Loaded logos can settle a fraction of a pixel wider than their size
+  // attributes say (an SVG's exact proportions), so fit again once they load.
+  if (document.readyState === 'complete') requestAnimationFrame(fit);
+  else window.addEventListener('load', () => requestAnimationFrame(fit), { once: true });
+  let lastWidth = innerWidth;
+  window.addEventListener('resize', () => {
+    if (innerWidth === lastWidth) return; // ignore mobile URL-bar height changes
+    lastWidth = innerWidth;
+    requestAnimationFrame(fit);
+  });
+  window.matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', () => requestAnimationFrame(fit));
+
+  toggle.addEventListener('click', () => {
+    const paused = root.toggleAttribute('data-paused');
+    if (label) label.textContent = `${paused ? 'Play' : 'Pause'} partner logos`;
+  });
+
+  if (hasIO) {
+    new IntersectionObserver(([entry]) => root.toggleAttribute('data-offscreen', !entry.isIntersecting)).observe(
+      root,
+    );
+  }
+}
+
 function initHeader() {
   const header = document.querySelector<HTMLElement>('[data-header]');
   if (!header) return;
@@ -187,9 +236,40 @@ function initParallax() {
   });
 }
 
+function initCopy() {
+  // "Copy citation" buttons ship hidden and only appear when copying can work.
+  if (!navigator.clipboard?.writeText) return;
+  document.querySelectorAll<HTMLButtonElement>('[data-copy]').forEach((btn) => {
+    const label = btn.querySelector('[data-copy-label]');
+    const status = btn.parentElement?.querySelector('[data-copy-status]');
+    const idle = label?.textContent ?? '';
+    let timer: number | undefined;
+    btn.hidden = false;
+    btn.addEventListener('click', async () => {
+      let ok = true;
+      try {
+        await navigator.clipboard.writeText(btn.dataset.copy ?? '');
+      } catch {
+        ok = false;
+      }
+      btn.toggleAttribute('data-copied', ok);
+      if (label) label.textContent = ok ? 'Copied' : 'Couldn’t copy';
+      if (status) status.textContent = ok ? 'Citation copied' : 'Couldn’t copy the citation';
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        btn.removeAttribute('data-copied');
+        if (label) label.textContent = idle;
+        if (status) status.textContent = '';
+      }, 2000);
+    });
+  });
+}
+
 initReveal();
 initGraphics();
 initServicesIndex();
+initMarquee();
 initHeader();
 initMenu();
 initParallax();
+initCopy();

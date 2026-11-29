@@ -2,7 +2,7 @@
 
 The company website for Siya Labs. It is a static Astro 6 site, styled with Tailwind CSS v4.
 
-- **Fast.** Lighthouse scores 100 in every category on mobile. Most pages ship about 1.3 KB of gzipped JavaScript.
+- **Fast.** Lighthouse scores 100 in every category on mobile. Most pages ship about 1.6 KB of gzipped JavaScript.
 - **Accessible.** Automated axe checks against WCAG 2.2 AA report no violations.
 - **Secure.** A strict, hash-based Content Security Policy is emitted on every page. There are no third-party scripts.
 
@@ -30,7 +30,8 @@ Requires Node 22.12 or newer.
    - The privacy policy (`src/pages/privacy.astro`) is a plain-language template. Have it reviewed if needed.
    - The "what happens next" steps live in `src/data/company.ts`.
    - Founder details live in `src/data/founder.ts`.
-4. **After deploying,** submit `https://<your-domain>/sitemap-index.xml` in Google Search Console.
+4. **Partners.** Confirm that every organization in `src/data/partners.ts` has agreed to appear on the site and to the use of its logo.
+5. **After deploying,** submit `https://<your-domain>/sitemap-index.xml` in Google Search Console.
 
 ## Editing content
 
@@ -40,8 +41,9 @@ All copy lives in typed data files, so you can change wording without touching c
 | --- | --- |
 | `src/config/site.ts` | Name, domain, email, tagline, meta description, navigation |
 | `src/data/services.ts` | All five services: names, summaries, capabilities, approach, applications, SEO text. Feeds the home page, `/services`, each service page, the footer, the menu and structured data. |
-| `src/data/company.ts` | Principles, process, mission and vision, differentiators, contact next steps |
+| `src/data/company.ts` | Principles, process, mission and vision, differentiators, the three research points on `/research`, contact next steps |
 | `src/data/founder.ts` | Founder bio, background, expertise and links. These are verified facts from rajdeep.officialework.com; keep it that way. |
+| `src/data/partners.ts` | Logos in the home page Partners strip. To add a partner, save the logo in `src/assets/partners/` and add one entry. |
 
 Pages are in `src/pages/`. Service pages are generated from `src/pages/services/[slug].astro`.
 
@@ -58,7 +60,7 @@ src/
     home/ about/ contact/   page sections
     layout/ seo/ ui/        header, menu, footer, SEO, buttons, etc.
   pages/                    routes, incl. og/[...route].png.ts (social cards) and robots.txt.ts
-  scripts/                  site.ts (~1.3 KB gz) and contact-form.ts
+  scripts/                  site.ts (~1.6 KB gz) and contact-form.ts
   styles/global.css         brand tokens, type scale, motion rules
 public/
   brand/                    downloadable logo files (SVG + PNG)

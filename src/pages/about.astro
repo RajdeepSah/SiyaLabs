@@ -4,7 +4,7 @@ import PageHeader from '../components/ui/PageHeader.astro';
 import FounderPortrait from '../components/about/FounderPortrait.astro';
 import ClosingCta from '../components/ui/ClosingCta.astro';
 import Icon from '../components/ui/Icon.astro';
-import { mission, differentiators } from '../data/company';
+import { mission, principles, differentiators } from '../data/company';
 import { founder } from '../data/founder';
 import { breadcrumbSchema } from '../lib/schema';
 ---
@@ -26,7 +26,7 @@ import { breadcrumbSchema } from '../lib/schema';
     lede="Siya Labs is a technology company focused on applied AI, cybersecurity, and software engineering. We help businesses put intelligent, secure software to work, and we hold ourselves to the standards of a research lab: rigor, honesty, and evidence."
   />
 
-  <section class="section-sm pt-6" aria-label="Mission and vision">
+  <section class="pt-6" aria-label="Mission and vision">
     <div class="container-site grid gap-6 md:grid-cols-2">
       <div class="statement" data-reveal>
         <p class="eyebrow">Our mission</p>
@@ -35,6 +35,26 @@ import { breadcrumbSchema } from '../lib/schema';
       <div class="statement" data-reveal>
         <p class="eyebrow">Our vision</p>
         <h2 class="h3 mt-8">{mission.vision}</h2>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-sm pt-6" aria-labelledby="principles-title">
+    <div class="container-site">
+      <div class="principles on-pine" data-reveal>
+        <p class="eyebrow">Our principles</p>
+        <h2 id="principles-title" class="h3 mt-8">The standards behind everything we build.</h2>
+        <ol class="mt-10 grid gap-x-6 gap-y-8 sm:grid-cols-2 lg:mt-12 lg:grid-cols-4">
+          {
+            principles.map((p, i) => (
+              <li class="principle">
+                <span class="idx">0{i + 1}</span>
+                <h3 class="h4 mt-4">{p.title}</h3>
+                <p class="muted mt-2">{p.text}</p>
+              </li>
+            ))
+          }
+        </ol>
       </div>
     </div>
   </section>
@@ -138,17 +158,34 @@ import { breadcrumbSchema } from '../lib/schema';
 </BaseLayout>
 
 <style>
-  .statement {
+  /* Mission, vision and principles share one card shape and statement size. */
+  .statement,
+  .principles {
     padding: clamp(1.75rem, 1rem + 3vw, 3rem);
     border-radius: 1.5rem;
+  }
+  .statement {
     background: var(--color-surface);
     min-height: 15rem;
   }
-  .statement .h3 {
+  .statement .h3,
+  .principles > .h3 {
     font-size: clamp(1.5rem, 1.25rem + 1vw, 2.125rem);
     line-height: 1.18;
     letter-spacing: -0.028em;
+  }
+  .statement .h3 {
     max-width: 30ch;
+  }
+  .principle {
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--color-line-ivory);
+  }
+  .idx {
+    font-weight: 500;
+    font-size: 0.875rem;
+    font-variant-numeric: tabular-nums;
+    color: var(--color-terracotta-soft);
   }
   .diff {
     padding-block: 1.75rem 2.25rem;

@@ -19,6 +19,7 @@ export const usesPlaceholders = SITE.url.includes('.example') || SITE.email.incl
 
 export const NAV = [
   { label: 'Services', href: '/services/' },
+  { label: 'Research', href: '/research/' },
   { label: 'About', href: '/about/' },
 ] as const;
 

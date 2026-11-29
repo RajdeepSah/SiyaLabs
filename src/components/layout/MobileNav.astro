@@ -1,15 +1,10 @@
 ---
 import Logo from '../brand/Logo.astro';
 import Icon from '../ui/Icon.astro';
-import { SITE } from '../../config/site';
+import { SITE, NAV } from '../../config/site';
 import { services } from '../../data/services';
 
-const primary = [
-  { label: 'Home', href: '/' },
-  { label: 'Services', href: '/services/' },
-  { label: 'About', href: '/about/' },
-  { label: 'Contact', href: '/contact/' },
-];
+const primary = [{ label: 'Home', href: '/' }, ...NAV, { label: 'Contact', href: '/contact/' }];
 ---
 
 <dialog id="mobile-nav" class="mobile-nav" aria-label="Menu" data-mobile-nav>
@@ -143,5 +138,8 @@ const primary = [
   }
   .m-item:nth-child(4) {
     transition-delay: 120ms;
+  }
+  .m-item:nth-child(5) {
+    transition-delay: 160ms;
   }
 </style>

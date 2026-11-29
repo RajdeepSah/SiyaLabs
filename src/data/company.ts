@@ -1,4 +1,4 @@
-/** Company-level copy shared by the home and about pages. */
+/** Company-level copy for the home, about, research and contact pages. */
 
 export const principles = [
   {
@@ -51,6 +51,45 @@ export const differentiators = [
   {
     title: 'One team, full stack',
     text: 'AI, security, testing, and software engineering under one roof, so nothing falls through the cracks.',
+  },
+] as const;
+
+/**
+ * The three points on /research/. Keep them broad: no paper titles,
+ * conference names, or acceptances unless they are real and published.
+ */
+export const research = [
+  {
+    title: 'Exploring current questions',
+    text: 'We look into the open questions in technology today and follow the evidence wherever it leads.',
+  },
+  {
+    title: 'Studying new and existing technologies',
+    text: 'We study emerging technologies and revisit established ones to understand what they do well and where they fall short.',
+  },
+  {
+    title: 'Writing research papers',
+    text: 'We write up what we learn as research papers for submission to conferences.',
+  },
+] as const;
+
+/**
+ * "Published Work" on /research/. Real, published papers only, each
+ * checked against the paper itself. `href` (the DOI) opens the paper in a
+ * new tab; `citation` is the APA 7 text the "Copy citation" button copies.
+ */
+export const publications = [
+  {
+    title: 'Generative AI in higher education: student and faculty perspectives on use, ethics, and impact',
+    summary:
+      'A mixed-methods study, drawing on surveys of 114 students and interviews with 18 professors, of how generative AI is shaping coursework and where student use and university policy diverge.',
+    authors: ['Rajdeep Sah', 'Cameron Hagemaster', 'Arpan Adhikari', 'Ari Lee', 'Nan Sun'],
+    role: 'Co-author',
+    venue: 'Issues in Information Systems 26(2), 2025',
+    pages: 'pp. 373–386',
+    href: 'https://doi.org/10.48009/2_iis_129',
+    citation:
+      'Sah, R., Hagemaster, C., Adhikari, A., Lee, A., & Sun, N. (2025). Generative AI in higher education: Student and faculty perspectives on use, ethics, and impact. Issues in Information Systems, 26(2), 373–386. https://doi.org/10.48009/2_iis_129',
   },
 ] as const;
 

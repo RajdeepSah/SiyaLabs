@@ -66,7 +66,7 @@ test('sitemap, robots and social cards are served', async ({ request }) => {
   expect((await request.get('/sitemap-index.xml')).status()).toBe(200);
   const sitemap = await (await request.get('/sitemap-0.xml')).text();
   expect(sitemap).not.toContain('/contact/thanks');
-  for (const og of ['home', 'about', 'services/ai-automation']) {
+  for (const og of ['home', 'about', 'research', 'services/ai-automation']) {
     const res = await request.get(`/og/${og}.png`);
     expect(res.status()).toBe(200);
     expect(res.headers()['content-type']).toContain('image/png');

@@ -6,6 +6,7 @@ export const ROUTES = [
   '/services/ai-software-testing/',
   '/services/software-development/',
   '/services/ai-assistants/',
+  '/research/',
   '/about/',
   '/contact/',
   '/privacy/',
