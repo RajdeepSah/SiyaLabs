@@ -11,10 +11,10 @@ import Icon from '../ui/Icon.astro';
         <span class="line">Intelligent software,&#32;</span><span class="line">built with intention.</span>
       </h1>
       <p class="lede hero-in d2 mt-7 max-w-[36rem]">
-        We design and build AI automation, intelligent assistants, security tools, automated testing, and
-        custom software that businesses can rely on.
+        Siya Labs designs and builds AI automation, intelligent assistants, security tools, automated testing,
+        and custom software that businesses can rely on.
       </p>
-      <div class="hero-in d3 mt-10 flex flex-wrap items-center gap-3">
+      <div class="hero-actions hero-in d3 mt-10 flex flex-wrap items-center gap-3">
         <a href="/contact/" class="btn btn-primary">Get in touch <Icon name="arrow-right" /></a>
         <a href="/services/" class="btn btn-secondary">Explore services</a>
       </div>
@@ -28,8 +28,10 @@ import Icon from '../ui/Icon.astro';
 </section>
 
 <style>
+  /* The hero sets the gap to the first section (which drops its top padding):
+     a little more than the usual gap between sections. */
   .hero {
-    padding-block: clamp(2.5rem, 0.5rem + 6vw, 6rem) clamp(4.5rem, 2rem + 7vw, 8rem);
+    padding-block: clamp(2.5rem, 0.5rem + 6vw, 6rem) calc(var(--space-section) * 1.25);
   }
   .hero-copy {
     container-type: inline-size;
@@ -44,12 +46,34 @@ import Icon from '../ui/Icon.astro';
   .hero-title {
     margin-top: 1.5rem;
     font-size: clamp(2.5rem, 10cqi, 4.75rem);
+    /* On short screens (a phone on its side, a Chromebook) cap the size by the
+       viewport height so the intro and buttons still fit on the first screen. */
+    font-size: min(clamp(2.5rem, 10cqi, 4.75rem), 1.5rem + 7svh);
     line-height: 1.02;
     letter-spacing: -0.038em;
   }
   @media (min-width: 64rem) {
     .hero-title .line {
       display: block;
+    }
+  }
+  /* Phones on their side: tighten the hero so the intro and both buttons fit
+     on the first screen. */
+  @media (max-height: 30rem) and (orientation: landscape) {
+    .hero {
+      padding-top: 1rem;
+    }
+    .hero-title {
+      margin-top: 1rem;
+      font-size: min(clamp(2.5rem, 10cqi, 4.75rem), 1.25rem + 6svh);
+    }
+    .hero-copy .lede {
+      margin-top: 1.25rem;
+      max-width: none;
+      font-size: 1.0625rem;
+    }
+    .hero-actions {
+      margin-top: 1.5rem;
     }
   }
   .hero-visual {

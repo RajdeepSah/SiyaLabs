@@ -5,6 +5,7 @@
       "startServerReadyPattern": "4323",
       "url": [
         "http://127.0.0.1:4323/",
+        "http://127.0.0.1:4323/services/",
         "http://127.0.0.1:4323/services/ai-automation/",
         "http://127.0.0.1:4323/research/",
         "http://127.0.0.1:4323/about/",

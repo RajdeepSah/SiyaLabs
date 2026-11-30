@@ -39,6 +39,12 @@ const { items } = Astro.props;
     content: '/';
     color: var(--color-line-strong);
   }
+  .crumbs a,
+  .crumbs [aria-current] {
+    display: inline-flex;
+    align-items: center;
+    min-height: 1.5rem;
+  }
   .crumbs a {
     text-decoration: underline;
     text-decoration-color: transparent;

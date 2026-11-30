@@ -18,8 +18,9 @@ const { eyebrow, title, lede } = Astro.props;
 </section>
 
 <style>
+  /* Sets the gap to the page's first section, which drops its top padding. */
   .page-header {
-    padding-block: clamp(3rem, 1rem + 6vw, 6.5rem) clamp(2.5rem, 1rem + 4vw, 4.5rem);
+    padding-block: clamp(3rem, 1rem + 6vw, 6.5rem) var(--space-intro);
   }
   @media (prefers-reduced-motion: no-preference) {
     .ph-in {

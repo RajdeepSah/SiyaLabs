@@ -4,29 +4,26 @@ import PageHeader from '../components/ui/PageHeader.astro';
 import FounderPortrait from '../components/about/FounderPortrait.astro';
 import ClosingCta from '../components/ui/ClosingCta.astro';
 import Icon from '../components/ui/Icon.astro';
-import { mission, principles, differentiators } from '../data/company';
+import { companySummary, mission, principles, differentiators } from '../data/company';
 import { founder } from '../data/founder';
-import { breadcrumbSchema } from '../lib/schema';
+import { ORG_ID, FOUNDER_ID } from '../lib/schema';
 ---
 
 <BaseLayout
-  title="About | Siya Labs"
+  title="About Siya Labs | Founder & CEO Rajdeep Sah"
   description="Siya Labs is a technology company focused on applied AI, cybersecurity, and software engineering, led by founder and CEO Rajdeep Sah."
   og="about"
-  schema={[
-    breadcrumbSchema([
-      { name: 'Home', path: '/' },
-      { name: 'About', path: '/about/' },
-    ]),
+  pageType="AboutPage"
+  breadcrumbs={[
+    { name: 'Home', path: '/' },
+    { name: 'About', path: '/about/' },
   ]}
+  page={{ mainEntity: { '@id': ORG_ID }, about: [{ '@id': ORG_ID }, { '@id': FOUNDER_ID }] }}
 >
-  <PageHeader
-    eyebrow="About Siya Labs"
-    title="We build technology that earns its place."
-    lede="Siya Labs is a technology company focused on applied AI, cybersecurity, and software engineering. We help businesses put intelligent, secure software to work, and we hold ourselves to the standards of a research lab: rigor, honesty, and evidence."
-  />
+  <PageHeader eyebrow="About Siya Labs" title="We build technology that earns its place." lede={companySummary} />
 
-  <section class="pt-6" aria-label="Mission and vision">
+  <!-- Mission, vision and principles read as one group: 24px apart, then the usual gap. -->
+  <section class="section pb-6" aria-label="Mission and vision">
     <div class="container-site grid gap-6 md:grid-cols-2">
       <div class="statement" data-reveal>
         <p class="eyebrow">Our mission</p>
@@ -39,7 +36,7 @@ import { breadcrumbSchema } from '../lib/schema';
     </div>
   </section>
 
-  <section class="section-sm pt-6" aria-labelledby="principles-title">
+  <section class="section" aria-labelledby="principles-title">
     <div class="container-site">
       <div class="principles on-pine" data-reveal>
         <p class="eyebrow">Our principles</p>
@@ -59,7 +56,7 @@ import { breadcrumbSchema } from '../lib/schema';
     </div>
   </section>
 
-  <section class="section-sm" aria-labelledby="different-title">
+  <section class="section" aria-labelledby="different-title">
     <div class="container-site grid gap-12 lg:grid-cols-12 lg:gap-6">
       <div class="lg:col-span-4">
         <p class="eyebrow" data-reveal>Why Siya Labs</p>
@@ -78,15 +75,15 @@ import { breadcrumbSchema } from '../lib/schema';
     </div>
   </section>
 
-  <section id="founder" class="section-sm" aria-labelledby="founder-title">
+  <section id="founder" class="section" aria-labelledby="founder-title">
     <div class="container-site">
-      <div class="grid gap-12 lg:grid-cols-12 lg:gap-6">
-        <div class="lg:col-span-5" data-reveal>
-          <div class="lg:sticky lg:top-28">
-            <FounderPortrait sizes="(min-width: 1024px) 36vw, (min-width: 640px) 70vw, 92vw" />
+      <div class="grid gap-12 md:grid-cols-12 md:gap-6">
+        <div class="md:col-span-5" data-reveal>
+          <div class="md:sticky md:top-28">
+            <FounderPortrait sizes="(min-width: 1320px) 32rem, (min-width: 768px) 37vw, calc(100vw - 3rem)" />
           </div>
         </div>
-        <div class="lg:col-span-6 lg:col-start-7">
+        <div class="md:col-span-7 lg:col-span-6 lg:col-start-7">
           <p class="eyebrow" data-reveal>Founder</p>
           <h2 id="founder-title" class="h2 mt-5" data-reveal>{founder.name}</h2>
           <p class="mt-2 font-medium text-ink-muted" data-reveal>{founder.role}</p>
@@ -161,7 +158,7 @@ import { breadcrumbSchema } from '../lib/schema';
   /* Mission, vision and principles share one card shape and statement size. */
   .statement,
   .principles {
-    padding: clamp(1.75rem, 1rem + 3vw, 3rem);
+    padding: var(--space-card);
     border-radius: 1.5rem;
   }
   .statement {

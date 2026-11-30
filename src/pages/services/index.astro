@@ -5,19 +5,19 @@ import ServiceGraphic from '../../components/graphics/ServiceGraphic.astro';
 import ClosingCta from '../../components/ui/ClosingCta.astro';
 import Icon from '../../components/ui/Icon.astro';
 import { services } from '../../data/services';
-import { breadcrumbSchema } from '../../lib/schema';
+import { serviceListSchema } from '../../lib/schema';
 ---
 
 <BaseLayout
-  title="Services | Siya Labs"
+  title="AI, Cybersecurity & Software Services | Siya Labs"
   description="AI automation, cybersecurity SaaS, AI software testing, web and software development, and AI business assistants: the five things Siya Labs builds."
   og="services"
-  schema={[
-    breadcrumbSchema([
-      { name: 'Home', path: '/' },
-      { name: 'Services', path: '/services/' },
-    ]),
+  pageType="CollectionPage"
+  breadcrumbs={[
+    { name: 'Home', path: '/' },
+    { name: 'Services', path: '/services/' },
   ]}
+  page={{ mainEntity: serviceListSchema() }}
 >
   <PageHeader
     eyebrow="Services"
@@ -25,13 +25,13 @@ import { breadcrumbSchema } from '../../lib/schema';
     lede="Five disciplines, delivered by one team. Each is built on the same foundations: practical engineering, security by default, and results you can verify."
   />
 
-  <div class="pb-8">
+  <div class="section">
     {
       services.map((s, i) => (
-        <section class="section-sm border-t border-line" id={s.slug} aria-labelledby={`${s.slug}-title`}>
+        <section class="chapter" id={s.slug} aria-labelledby={`${s.slug}-title`}>
           <div class="container-site grid items-center gap-10 lg:grid-cols-12 lg:gap-6">
             <div class:list={['lg:col-span-6', i % 2 === 1 && 'lg:order-2 lg:col-start-7']} data-reveal>
-              <a href={`/services/${s.slug}/`} class="panel block p-[7%]" tabindex="-1" aria-hidden="true">
+              <a href={`/services/${s.slug}/`} class="panel block" tabindex="-1" aria-hidden="true">
                 <ServiceGraphic service={s} />
               </a>
             </div>
@@ -39,10 +39,10 @@ import { breadcrumbSchema } from '../../lib/schema';
               <p class="eyebrow" data-reveal>
                 Service {s.number}
               </p>
-              <h2 id={`${s.slug}-title`} class="h2 mt-4" data-reveal>
+              <h2 id={`${s.slug}-title`} class="h2 mt-5" data-reveal>
                 {s.name}
               </h2>
-              <p class="lede mt-5" data-reveal>
+              <p class="lede mt-6" data-reveal>
                 {s.summary}
               </p>
               <ul class="mt-7 space-y-3" data-reveal>
@@ -53,7 +53,7 @@ import { breadcrumbSchema } from '../../lib/schema';
                   </li>
                 ))}
               </ul>
-              <div class="mt-9" data-reveal>
+              <div class="mt-8" data-reveal>
                 <a href={`/services/${s.slug}/`} class="link-arrow">
                   Explore {s.name} <Icon name="arrow-right" />
                 </a>

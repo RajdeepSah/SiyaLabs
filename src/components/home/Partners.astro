@@ -26,7 +26,7 @@ const repeats = Math.max(1, Math.ceil(MIN_PER_HALF / partners.length));
 const half = Array.from({ length: repeats }, () => partners).flat();
 ---
 
-<section class="partners" aria-labelledby="partners-title" data-marquee>
+<section class="section" aria-labelledby="partners-title" data-marquee>
   <div class="container-site">
     <div class="strip" data-reveal>
       <h2 id="partners-title" class="eyebrow label">Partners</h2>
@@ -46,7 +46,8 @@ const half = Array.from({ length: repeats }, () => partners).flat();
                       <Image
                         src={partner.logo}
                         alt={repeat ? '' : partner.name}
-                        height={128}
+                        height={44}
+                        densities={partner.logo.format === 'svg' ? undefined : [1, 2]}
                         loading="eager"
                         fetchpriority="low"
                         class="logo"
@@ -69,11 +70,6 @@ const half = Array.from({ length: repeats }, () => partners).flat();
 </section>
 
 <style>
-  /* The section above ends with full .section padding and the one below starts
-     with .section-sm, so add the difference here to centre the strip. */
-  .partners {
-    padding-bottom: calc(var(--section-y) - var(--section-sm-y));
-  }
   .strip {
     --logo-h: clamp(1.875rem, 1.25rem + 1.6vw, 2.75rem);
     --gap: clamp(2.5rem, 1.5rem + 3vw, 4.5rem);

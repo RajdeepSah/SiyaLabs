@@ -1,7 +1,7 @@
 /**
  * Siya Labs: progressive enhancement. The site is fully usable without this.
  * - reveal-on-scroll for below-the-fold content
- * - graphics animate only while visible
+ * - hero mark idles only while visible
  * - services index: active row ↔ preview panel
  * - partners strip: steady speed, pause button, paused while off screen
  * - header "scrolled" state, <dialog> mobile menu, hero pointer parallax
@@ -46,32 +46,14 @@ function initReveal() {
   pending.forEach((el) => io.observe(el));
 }
 
-function initGraphics() {
-  // The hero mark's idle motion pauses while it is off screen. Set this up
-  // first: the home page has no other observed graphics, so the early return
-  // below used to skip it and the hero animated forever.
+function initHeroMark() {
+  // The hero mark's idle motion pauses while it is off screen.
   const hero = document.querySelector('[data-hero-mark]');
   if (hero && hasIO) {
     new IntersectionObserver(([entry]) => {
       hero.toggleAttribute('data-offscreen', !entry.isIntersecting);
     }).observe(hero);
   }
-
-  const graphics = Array.from(document.querySelectorAll<SVGElement>('.gfx[data-animate]')).filter(
-    (g) => !g.closest('[data-services-index]'),
-  );
-  if (!graphics.length) return;
-  if (!hasIO) {
-    graphics.forEach((g) => g.classList.add('is-playing'));
-    return;
-  }
-  const io = new IntersectionObserver(
-    (entries) => {
-      for (const entry of entries) entry.target.classList.toggle('is-playing', entry.isIntersecting);
-    },
-    { threshold: 0.25 },
-  );
-  graphics.forEach((g) => io.observe(g));
 }
 
 function initServicesIndex() {
@@ -79,18 +61,12 @@ function initServicesIndex() {
   if (!index) return;
   const rows = Array.from(index.querySelectorAll<HTMLElement>('[data-service-row]'));
   const slides = Array.from(index.querySelectorAll<HTMLElement>('[data-service-slide]'));
-  const panel = index.querySelector<HTMLElement>('[data-services-panel]');
   let active = 0;
-  let panelVisible = false;
   let hovering = false;
 
   const render = () => {
     rows.forEach((row, i) => row.toggleAttribute('data-active', i === active));
-    slides.forEach((slide, i) => {
-      const on = i === active;
-      slide.toggleAttribute('data-active', on);
-      slide.querySelector('.gfx')?.classList.toggle('is-playing', on && panelVisible);
-    });
+    slides.forEach((slide, i) => slide.toggleAttribute('data-active', i === active));
   };
   const setActive = (i: number) => {
     if (i !== active) {
@@ -109,15 +85,6 @@ function initServicesIndex() {
   index.addEventListener('pointerleave', () => (hovering = false));
 
   if (hasIO) {
-    if (panel) {
-      new IntersectionObserver(
-        ([entry]) => {
-          panelVisible = entry.isIntersecting;
-          render();
-        },
-        { threshold: 0.2 },
-      ).observe(panel);
-    }
     // While scrolling (not hovering), follow the row crossing the viewport centre.
     const rowIO = new IntersectionObserver(
       (entries) => {
@@ -266,7 +233,7 @@ function initCopy() {
 }
 
 initReveal();
-initGraphics();
+initHeroMark();
 initServicesIndex();
 initMarquee();
 initHeader();

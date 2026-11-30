@@ -4,18 +4,16 @@ import PageHeader from '../components/ui/PageHeader.astro';
 import ContactForm from '../components/contact/ContactForm.astro';
 import { SITE } from '../config/site';
 import { nextSteps } from '../data/company';
-import { breadcrumbSchema } from '../lib/schema';
 ---
 
 <BaseLayout
-  title="Contact | Siya Labs"
+  title="Contact Siya Labs | Start a Project"
   description="Tell Siya Labs what you are working on: a workflow to automate, software to build, testing to improve, or a security question."
   og="contact"
-  schema={[
-    breadcrumbSchema([
-      { name: 'Home', path: '/' },
-      { name: 'Contact', path: '/contact/' },
-    ]),
+  pageType="ContactPage"
+  breadcrumbs={[
+    { name: 'Home', path: '/' },
+    { name: 'Contact', path: '/contact/' },
   ]}
 >
   <PageHeader
@@ -24,10 +22,10 @@ import { breadcrumbSchema } from '../lib/schema';
     lede="Tell us what you are working on. Whether it is a workflow to automate, software to build, or a security question, we would like to hear about it."
   />
 
-  <section class="pb-24 lg:pb-32" aria-label="Contact form">
+  <section class="section" aria-label="Contact form">
     <div class="container-site grid gap-12 lg:grid-cols-12 lg:gap-6">
       <div class="lg:col-span-7">
-        <div class="rounded-[1.75rem] bg-surface p-6 sm:p-10">
+        <div class="rounded-[2rem] bg-surface p-(--space-card)">
           <ContactForm />
         </div>
       </div>

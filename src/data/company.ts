@@ -1,5 +1,9 @@
 /** Company-level copy for the home, about, research and contact pages. */
 
+/** Who Siya Labs is, in one paragraph: the About page lede and /llms.txt. */
+export const companySummary =
+  'Siya Labs is a technology company focused on applied AI, cybersecurity, and software engineering. We help businesses put intelligent, secure software to work, and we hold ourselves to the standards of a research lab: rigor, honesty, and evidence.';
+
 export const principles = [
   {
     title: 'Useful before impressive.',
@@ -75,23 +79,38 @@ export const research = [
 
 /**
  * "Published Work" on /research/. Real, published papers only, each
- * checked against the paper itself. `href` (the DOI) opens the paper in a
- * new tab; `citation` is the APA 7 text the "Copy citation" button copies.
+ * checked against the paper itself. Authors are in the paper's order.
+ * `citation` is the APA 7 text the "Copy citation" button copies. The venue,
+ * page range and DOI link shown on the page, and the ScholarlyArticle
+ * structured data, are all derived from the fields below.
  */
-export const publications = [
+const papers = [
   {
+    id: 'generative-ai-in-higher-education',
     title: 'Generative AI in higher education: student and faculty perspectives on use, ethics, and impact',
     summary:
       'A mixed-methods study, drawing on surveys of 114 students and interviews with 18 professors, of how generative AI is shaping coursework and where student use and university policy diverge.',
     authors: ['Rajdeep Sah', 'Cameron Hagemaster', 'Arpan Adhikari', 'Ari Lee', 'Nan Sun'],
     role: 'Co-author',
-    venue: 'Issues in Information Systems 26(2), 2025',
-    pages: 'pp. 373–386',
-    href: 'https://doi.org/10.48009/2_iis_129',
+    journal: 'Issues in Information Systems',
+    volume: 26,
+    issue: 2,
+    year: 2025,
+    pageStart: 373,
+    pageEnd: 386,
+    doi: '10.48009/2_iis_129',
     citation:
       'Sah, R., Hagemaster, C., Adhikari, A., Lee, A., & Sun, N. (2025). Generative AI in higher education: Student and faculty perspectives on use, ethics, and impact. Issues in Information Systems, 26(2), 373–386. https://doi.org/10.48009/2_iis_129',
   },
 ] as const;
+
+export const publications = papers.map((p) => ({
+  ...p,
+  venue: `${p.journal} ${p.volume}(${p.issue}), ${p.year}`,
+  pages: `pp. ${p.pageStart}–${p.pageEnd}`,
+  href: `https://doi.org/${p.doi}`,
+}));
+export type Publication = (typeof publications)[number];
 
 export const nextSteps = [
   { title: 'We read your message', text: 'Every inquiry is read and answered personally.' },

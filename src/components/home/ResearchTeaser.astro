@@ -2,15 +2,13 @@
 /**
  * Home: short pointer to /research/. Deliberately its own section, after the
  * services index: research is not one of the five services.
- * No vertical padding of its own: it sits between two full `.section`s, whose
- * padding spaces the card evenly above and below.
  */
 import Icon from '../ui/Icon.astro';
 ---
 
-<section aria-labelledby="research-title">
+<section class="section" aria-labelledby="research-title">
   <div class="container-site">
-    <div class="grid gap-6 rounded-[2rem] bg-surface p-6 sm:p-10 lg:grid-cols-12 lg:items-end lg:p-14">
+    <div class="grid gap-6 rounded-[2rem] bg-surface p-(--space-card) lg:grid-cols-12 lg:items-end">
       <div class="lg:col-span-6">
         <p class="eyebrow" data-reveal>Research</p>
         <h2 id="research-title" class="h2 mt-5" data-reveal>Following the evidence.</h2>
@@ -20,7 +18,7 @@ import Icon from '../ui/Icon.astro';
           We explore current questions, study new and existing technologies, and write research papers for
           submission to conferences.
         </p>
-        <div class="mt-7" data-reveal>
+        <div class="mt-8" data-reveal>
           <a href="/research/" class="link-arrow">Explore our research <Icon name="arrow-right" /></a>
         </div>
       </div>

@@ -18,6 +18,12 @@ export default defineConfig({
   build: {
     format: 'directory',
   },
+  // Fetch a page when its link is hovered or focused, so navigation feels
+  // instant. Astro skips this on data-saver and slow connections.
+  prefetch: {
+    prefetchAll: true,
+    defaultStrategy: 'hover',
+  },
   // No code blocks on this site; Shiki's inline styles would conflict with the CSP.
   markdown: {
     syntaxHighlight: false,
@@ -29,6 +35,15 @@ export default defineConfig({
   ],
   vite: {
     plugins: [tailwindcss()],
+    build: {
+      // Stylesheets under 16 KB (page-specific CSS, such as the home page's own
+      // sections) are inlined into their page, so no page waits on more than one
+      // stylesheet. The shared stylesheet stays external and cached across
+      // pages. Astro's CSP hashes the inline styles. Lighthouse (mobile, median
+      // of 3): home FCP 1.06s → 0.91s, other pages unchanged; inlining all CSS
+      // made every other page slower. Other assets keep the default (4 KB).
+      assetsInlineLimit: (file, content) => (file.endsWith('.css') ? content.length < 16_384 : undefined),
+    },
   },
   fonts: [
     {

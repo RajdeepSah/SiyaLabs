@@ -1,12 +1,22 @@
 ---
-import { Font } from 'astro:assets';
+import { Font, getImage } from 'astro:assets';
 import '../styles/global.css';
 import Seo from '../components/seo/Seo.astro';
 import JsonLd from '../components/seo/JsonLd.astro';
 import Header from '../components/layout/Header.astro';
 import MobileNav from '../components/layout/MobileNav.astro';
 import Footer from '../components/layout/Footer.astro';
-import { organizationSchema, websiteSchema, founderSchema } from '../lib/schema';
+import { abs } from '../config/site';
+import portrait from '../assets/founder/rajdeep-sah.jpg';
+import {
+  organizationSchema,
+  websiteSchema,
+  founderSchema,
+  webPageSchema,
+  breadcrumbSchema,
+  type PageType,
+  type PageExtras,
+} from '../lib/schema';
 
 interface Props {
   title: string;
@@ -15,10 +25,39 @@ interface Props {
   og?: string;
   ogImageAlt?: string;
   noindex?: boolean;
+  /** schema.org type of this page's WebPage node. */
+  pageType?: PageType;
+  /** Breadcrumb trail for structured data, e.g. [{ name: 'Home', path: '/' }, …] */
+  breadcrumbs?: { name: string; path: string }[];
+  /** Extra properties for the WebPage node (mainEntity, about, hasPart). */
+  page?: PageExtras;
+  /** Any further structured-data nodes. */
   schema?: Record<string, unknown>[];
 }
 
-const { title, description, og = 'home', ogImageAlt, noindex = false, schema = [] } = Astro.props;
+const {
+  title,
+  description,
+  og = 'home',
+  ogImageAlt,
+  noindex = false,
+  pageType,
+  breadcrumbs,
+  page,
+  schema = [],
+} = Astro.props;
+
+const ogImage = `/og/${og}.png`;
+const path = Astro.url.pathname;
+const founderImage = await getImage({ src: portrait, width: 720, format: 'jpg', quality: 74 });
+const graph = [
+  organizationSchema(),
+  websiteSchema(),
+  founderSchema(abs(founderImage.src)),
+  webPageSchema({ path, title, description, image: ogImage, type: pageType, hasBreadcrumb: !!breadcrumbs, extras: page }),
+  ...(breadcrumbs ? [breadcrumbSchema(path, breadcrumbs)] : []),
+  ...schema,
+];
 ---
 
 <!doctype html>
@@ -31,17 +70,19 @@ const { title, description, og = 'home', ogImageAlt, noindex = false, schema = [
     <Seo
       title={title}
       description={description}
-      ogImage={`/og/${og}.png`}
+      ogImage={ogImage}
       ogImageAlt={ogImageAlt}
       noindex={noindex}
     />
     <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/site.webmanifest" />
     <meta name="theme-color" content="#F7F3EA" />
+    <meta name="apple-mobile-web-app-title" content="Siya Labs" />
     <meta name="format-detection" content="telephone=no" />
-    <JsonLd items={[organizationSchema(), websiteSchema(), founderSchema(), ...schema]} />
+    <JsonLd items={graph} />
   </head>
   <body>
     <a href="#main" class="skip-link">Skip to content</a>

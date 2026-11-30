@@ -24,7 +24,7 @@ export interface Service {
   capabilities: { title: string; text: string }[];
   approach: { title: string; text: string }[];
   applications: string[];
-  graphicLabel: string;
+  imageAlt: string;
 }
 
 export const services: Service[] = [
@@ -90,8 +90,8 @@ export const services: Service[] = [
       'Drafting first versions of routine reports, replies, and summaries',
       'Keeping records in sync across tools that don’t talk to each other',
     ],
-    graphicLabel:
-      'Diagram: incoming items flow through an AI step and are routed automatically to three different systems.',
+    imageAlt:
+      'Illustration: an envelope connected by a cable to a central hub that routes it to three document trays.',
   },
   {
     slug: 'cybersecurity',
@@ -101,7 +101,7 @@ export const services: Service[] = [
     summary:
       'We develop security software that continuously watches your systems, surfaces vulnerabilities, and helps your team fix what matters first.',
     lede: 'Security work breaks down when teams can’t see what they run or can’t tell which problems matter. We build monitoring and vulnerability management tools that make exposure visible, prioritize it by real risk, and track it through to resolution.',
-    seoTitle: 'Cybersecurity SaaS: Security Monitoring & Vulnerability Management',
+    seoTitle: 'Cybersecurity SaaS & Vulnerability Management',
     seoDescription:
       'Siya Labs develops security monitoring and vulnerability management software that helps teams see exposure, prioritize real risk, and track every fix.',
     highlights: ['Continuous security monitoring', 'Vulnerability management', 'Risk-based prioritization'],
@@ -142,8 +142,8 @@ export const services: Service[] = [
       'Tracking remediation across teams until each fix is verified',
       'Giving leadership a clear, regular view of security posture',
     ],
-    graphicLabel:
-      'Diagram: a scan sweeps across a grid of systems, flags one vulnerability, and marks it resolved once fixed.',
+    imageAlt:
+      'Illustration: a grid of ivory keys on a green board, with one key flagged in terracotta and held by a brass clamp.',
   },
   {
     slug: 'ai-software-testing',
@@ -207,8 +207,8 @@ export const services: Service[] = [
       'Adding fast, reliable checks to a CI/CD pipeline',
       'Reducing flaky tests and the time spent investigating failures',
     ],
-    graphicLabel:
-      'Diagram: a test suite runs case by case; one failure is analyzed by an AI triage step and passes on re-run.',
+    imageAlt:
+      'Illustration: a panel of three test results, two passed with check marks and one failed with a cross and a terracotta marker.',
   },
   {
     slug: 'software-development',
@@ -262,8 +262,8 @@ export const services: Service[] = [
       'An internal tool that replaces a fragile spreadsheet',
       'An API that connects your product with partners or other systems',
     ],
-    graphicLabel:
-      'Diagram: a web application interface assembles on a layout grid while an API feeds it data.',
+    imageAlt:
+      'Illustration: a glass web-page layout mounted on a green base, wired to an API block and a database.',
   },
   {
     slug: 'ai-assistants',
@@ -324,8 +324,8 @@ export const services: Service[] = [
       'Drafting responses and updating tickets for your support team',
       'Preparing briefs and summaries before meetings and calls',
     ],
-    graphicLabel:
-      'Diagram: an assistant answers a question in a chat, then calls a connected system to complete the task.',
+    imageAlt:
+      'Illustration: two chat bubbles connected by a cable to a desk calendar with one day marked.',
   },
 ];
 

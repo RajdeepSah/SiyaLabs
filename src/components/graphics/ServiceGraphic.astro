@@ -1,24 +1,46 @@
 ---
+/**
+ * The rendered illustration for each service. Sources live in
+ * src/assets/services/ (one per slug, mapped in src/data/service-images.ts);
+ * Astro emits responsive AVIF/WebP. The images carry their own background, so
+ * containers show them edge to edge.
+ */
+import { Picture } from 'astro:assets';
 import type { Service } from '../../data/services';
-import AutomationGraphic from './AutomationGraphic.astro';
-import SecurityGraphic from './SecurityGraphic.astro';
-import TestingGraphic from './TestingGraphic.astro';
-import DevelopmentGraphic from './DevelopmentGraphic.astro';
-import AssistantGraphic from './AssistantGraphic.astro';
+import { serviceImages } from '../../data/service-images';
 
 interface Props {
   service: Service;
   class?: string;
+  sizes?: string;
+  loading?: 'lazy' | 'eager';
 }
-const { service, class: className } = Astro.props;
-const graphics = {
-  'ai-automation': AutomationGraphic,
-  cybersecurity: SecurityGraphic,
-  'ai-software-testing': TestingGraphic,
-  'software-development': DevelopmentGraphic,
-  'ai-assistants': AssistantGraphic,
-} as const;
-const Graphic = graphics[service.slug];
+const {
+  service,
+  class: className = '',
+  sizes = '(min-width: 1400px) 620px, (min-width: 1024px) 45vw, 92vw',
+  loading = 'lazy',
+} = Astro.props;
 ---
 
-<Graphic label={service.graphicLabel} class={className} />
+<Picture
+  src={serviceImages[service.slug]}
+  alt={service.imageAlt}
+  widths={[480, 720, 960, 1280, 1600]}
+  sizes={sizes}
+  formats={['avif']}
+  fallbackFormat="webp"
+  quality={72}
+  loading={loading}
+  fetchpriority={loading === 'eager' ? 'high' : undefined}
+  class={`service-img ${className}`.trim()}
+/>
+
+<style>
+  :global(.service-img) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+</style>

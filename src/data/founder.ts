@@ -40,7 +40,7 @@ export const founder = {
           meta: 'Co-author · Issues in Information Systems 26(2), 2025',
           href: 'https://doi.org/10.48009/2_iis_129',
         },
-        { title: 'Best in Show', meta: 'CCSC Central Plains Student Hackathon · 2026' },
+        { title: 'Best in Show', meta: 'CCSC Central Plains Student Hackathon · 2026', award: true },
         { title: 'Top 4 of 21 teams', meta: 'CCSC Central Plains Programming Competition · 2025' },
       ],
     },
@@ -63,6 +63,8 @@ export const founder = {
     'SQL & NoSQL databases',
     'AWS',
   ],
+  /** The university in Education above, for structured data (schema.org alumniOf). */
+  school: { name: 'Washburn University', url: 'https://www.washburn.edu/' },
   links: [
     { label: 'LinkedIn', href: 'https://www.linkedin.com/in/rajdeepsah/' },
     { label: 'GitHub', href: 'https://github.com/RajdeepSah' },

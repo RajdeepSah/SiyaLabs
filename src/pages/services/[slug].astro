@@ -1,5 +1,6 @@
 ---
 import type { GetStaticPaths } from 'astro';
+import { getImage } from 'astro:assets';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Breadcrumbs from '../../components/ui/Breadcrumbs.astro';
 import ServiceGraphic from '../../components/graphics/ServiceGraphic.astro';
@@ -7,7 +8,9 @@ import ServiceIcon from '../../components/graphics/ServiceIcon.astro';
 import ClosingCta from '../../components/ui/ClosingCta.astro';
 import Icon from '../../components/ui/Icon.astro';
 import { services, type Service } from '../../data/services';
-import { serviceSchema, breadcrumbSchema } from '../../lib/schema';
+import { serviceImages } from '../../data/service-images';
+import { abs } from '../../config/site';
+import { serviceSchema } from '../../lib/schema';
 
 export const getStaticPaths = (() =>
   services.map((service) => ({ params: { slug: service.slug }, props: { service } }))) satisfies GetStaticPaths;
@@ -17,6 +20,8 @@ interface Props {
 }
 const { service } = Astro.props;
 const others = services.filter((s) => s.slug !== service.slug);
+// Same size and quality as the largest WebP the <picture> already emits, so no extra file.
+const image = await getImage({ src: serviceImages[service.slug], width: 1280, format: 'webp', quality: 72 });
 ---
 
 <BaseLayout
@@ -24,14 +29,12 @@ const others = services.filter((s) => s.slug !== service.slug);
   description={service.seoDescription}
   og={`services/${service.slug}`}
   ogImageAlt={`Siya Labs: ${service.name}`}
-  schema={[
-    serviceSchema(service),
-    breadcrumbSchema([
-      { name: 'Home', path: '/' },
-      { name: 'Services', path: '/services/' },
-      { name: service.name, path: `/services/${service.slug}/` },
-    ]),
+  breadcrumbs={[
+    { name: 'Home', path: '/' },
+    { name: 'Services', path: '/services/' },
+    { name: service.name, path: `/services/${service.slug}/` },
   ]}
+  page={{ mainEntity: serviceSchema(service, abs(image.src)) }}
 >
   <section class="detail-hero" aria-labelledby="page-title">
     <div class="container-site">
@@ -49,21 +52,21 @@ const others = services.filter((s) => s.slug !== service.slug);
           </div>
         </div>
         <div class="lg:col-span-6">
-          <div class="panel p-[7%]">
-            <ServiceGraphic service={service} />
+          <div class="panel">
+            <ServiceGraphic service={service} loading="eager" />
           </div>
         </div>
       </div>
     </div>
   </section>
 
-  <section class="section-sm" aria-labelledby="capabilities-title">
+  <section class="section" aria-labelledby="capabilities-title">
     <div class="container-site">
       <div class="max-w-2xl">
         <p class="eyebrow" data-reveal>Capabilities</p>
         <h2 id="capabilities-title" class="h2 mt-5" data-reveal>What’s included</h2>
       </div>
-      <ul class="mt-12 grid gap-x-6 sm:grid-cols-2 lg:mt-16 lg:grid-cols-3" data-reveal-stagger>
+      <ul class="mt-(--space-head) grid gap-x-6 sm:grid-cols-2 lg:grid-cols-3" data-reveal-stagger>
         {
           service.capabilities.map((c, i) => (
             <li class="cap" data-reveal>
@@ -77,13 +80,13 @@ const others = services.filter((s) => s.slug !== service.slug);
     </div>
   </section>
 
-  <section class="section-sm bg-surface" aria-labelledby="approach-title">
+  <section class="section band bg-surface" aria-labelledby="approach-title">
     <div class="container-site">
       <div class="max-w-2xl">
         <p class="eyebrow" data-reveal>Approach</p>
         <h2 id="approach-title" class="h2 mt-5" data-reveal>How we approach it</h2>
       </div>
-      <ol class="mt-12 grid gap-6 md:grid-cols-3 lg:mt-16" data-reveal-stagger>
+      <ol class="mt-(--space-head) grid gap-6 md:grid-cols-3" data-reveal-stagger>
         {
           service.approach.map((step, i) => (
             <li class="step-card" data-reveal>
@@ -97,7 +100,7 @@ const others = services.filter((s) => s.slug !== service.slug);
     </div>
   </section>
 
-  <section class="section-sm" aria-labelledby="applications-title">
+  <section class="section" aria-labelledby="applications-title">
     <div class="container-site grid gap-10 lg:grid-cols-12 lg:gap-6">
       <div class="lg:col-span-5">
         <p class="eyebrow" data-reveal>Applications</p>
@@ -119,7 +122,7 @@ const others = services.filter((s) => s.slug !== service.slug);
     </div>
   </section>
 
-  <section class="section-sm pt-0" aria-labelledby="others-title">
+  <section class="section" aria-labelledby="others-title">
     <div class="container-site">
       <h2 id="others-title" class="h3" data-reveal>Explore other services</h2>
       <ul class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4" data-reveal-stagger>
@@ -145,8 +148,9 @@ const others = services.filter((s) => s.slug !== service.slug);
 </BaseLayout>
 
 <style>
+  /* Sets the gap to the first section, which drops its top padding. */
   .detail-hero {
-    padding-block: clamp(2rem, 1rem + 3vw, 3.5rem) clamp(3.5rem, 1.5rem + 5vw, 6rem);
+    padding-block: clamp(2rem, 1rem + 3vw, 3.5rem) var(--space-section);
   }
   .cap {
     padding-block: 2rem 2.5rem;

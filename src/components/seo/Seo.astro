@@ -19,7 +19,10 @@ const alt = ogImageAlt ?? `${SITE.name}: ${SITE.tagline}`;
 <title>{title}</title>
 <meta name="description" content={description} />
 <link rel="canonical" href={canonical} />
-{noindex && <meta name="robots" content="noindex, follow" />}
+<meta
+  name="robots"
+  content={noindex ? 'noindex, follow' : 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1'}
+/>
 
 <meta property="og:type" content={type} />
 <meta property="og:site_name" content={SITE.name} />
@@ -34,6 +37,7 @@ const alt = ogImageAlt ?? `${SITE.name}: ${SITE.tagline}`;
 <meta property="og:image:alt" content={alt} />
 
 <meta name="twitter:card" content="summary_large_image" />
+{SITE.twitter && <meta name="twitter:site" content={SITE.twitter} />}
 <meta name="twitter:title" content={title} />
 <meta name="twitter:description" content={description} />
 <meta name="twitter:image" content={image} />

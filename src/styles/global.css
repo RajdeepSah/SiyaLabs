@@ -39,12 +39,37 @@
     color-scheme: light;
     --header-h: 4rem;
     --gutter: clamp(1.25rem, 4vw, 2.5rem);
-    --section-y: clamp(5rem, 2.5rem + 8vw, 10rem);
-    --section-sm-y: clamp(4rem, 2rem + 6vw, 7.5rem);
+
+    /* Spacing scale. Fluid, so tablets and Chromebooks get in-between values
+       instead of jumps at breakpoints. See .section for how sections use it. */
+    --space-section: clamp(5rem, 2.75rem + 6.5vw, 9rem); /* between sibling sections: 80 → 144px */
+    --space-chapter: clamp(4rem, 2.25rem + 5vw, 7rem); /* either side of a list hairline: 64 → 112px */
+    --space-intro: clamp(2.5rem, 1.25rem + 3.5vw, 4.5rem); /* page header → first content: 40 → 72px */
+    --space-head: clamp(2.5rem, 1.5rem + 3.4vw, 4.5rem); /* section heading → its content: 40 → 72px */
+    --space-card: clamp(1.5rem, 0.75rem + 3vw, 3.5rem); /* inside large cards: 24 → 56px */
   }
   @media (min-width: 48rem) {
     :root {
       --header-h: 4.75rem;
+    }
+  }
+  /* Phones on their side: keep the header compact so content gets the height. */
+  @media (max-height: 30rem) and (orientation: landscape) {
+    :root {
+      --header-h: 4rem;
+    }
+  }
+
+  /* Large monitors: everything is rem-based, so this scales the whole design
+     up a little, evenly (17px body → 18px → 19px). */
+  @media (min-width: 120rem) {
+    html {
+      font-size: 106.25%;
+    }
+  }
+  @media (min-width: 150rem) {
+    html {
+      font-size: 112.5%;
     }
   }
 
@@ -90,6 +115,7 @@
     letter-spacing: -0.025em;
     line-height: 1.12;
     text-wrap: balance;
+    overflow-wrap: break-word;
   }
   p,
   li,
@@ -129,11 +155,25 @@
     padding-inline: var(--gutter);
   }
 
+  /* Vertical rhythm. Every top-level block in <main> is a .section, and two
+     sections in a row share one gap instead of stacking both paddings.
+     .band marks a section with its own full-bleed background; it keeps its
+     padding on both sides. An intro (home hero, page header, service hero)
+     sets the gap below itself, so the section after it drops its top padding. */
   .section {
-    padding-block: var(--section-y);
+    padding-block: var(--space-section);
   }
-  .section-sm {
-    padding-block: var(--section-sm-y);
+  .section:not(.band) + .section:not(.band),
+  :is(.hero, .page-header, .detail-hero) + .section:not(.band) {
+    padding-top: 0;
+  }
+  /* Hairline-separated items in a long list (the services page). */
+  .chapter {
+    padding-block: var(--space-chapter);
+    border-top: 1px solid var(--color-line);
+  }
+  .chapter:last-child {
+    padding-bottom: 0;
   }
 
   .on-pine {
@@ -141,7 +181,17 @@
     color: var(--color-ivory);
   }
 
-  /* Type scale */
+  /* Type scale. The heading classes carry the display face themselves, so they
+     look the same on any element (a <span> inside a card link, for example). */
+  .h1,
+  .h2,
+  .h3,
+  .h4 {
+    font-family: var(--font-display);
+    font-weight: 700;
+    text-wrap: balance;
+    overflow-wrap: break-word;
+  }
   .display {
     font-size: clamp(2.625rem, 1.35rem + 4.4vw, 5.25rem);
     line-height: 1.02;
@@ -167,6 +217,17 @@
     line-height: 1.3;
     letter-spacing: -0.015em;
   }
+  /* Very narrow screens (under 360px, e.g. a folding phone's cover screen):
+     long words such as "Cybersecurity" hyphenate or wrap instead of overflowing. */
+  @media (max-width: 22.4375rem) {
+    h1,
+    h2,
+    .h1,
+    .h2 {
+      hyphens: auto;
+      overflow-wrap: anywhere;
+    }
+  }
   .lede {
     font-size: clamp(1.125rem, 1.04rem + 0.4vw, 1.3125rem);
     line-height: 1.55;
@@ -180,9 +241,13 @@
     color: var(--color-ink-muted);
   }
 
-  /* Eyebrow: small uppercase label with a 45° tick borrowed from the logo's cuts */
+  /* Eyebrow: small uppercase label with a 45° tick borrowed from the logo's cuts.
+     Block-level, so it adds no line-box space above itself and sections that
+     open with an eyebrow keep the same gap as any other. The bottom padding
+     keeps the label-to-heading distance it had as an inline box. */
   .eyebrow {
-    display: inline-flex;
+    display: flex;
+    padding-bottom: 0.3rem;
     align-items: center;
     gap: 0.75rem;
     font-family: var(--font-sans);
@@ -354,34 +419,7 @@
   }
 }
 
-/* Graphics: static composed frame without JS or with reduced motion;
-   animations run only while on screen (site.ts toggles .is-playing). */
-.gfx {
-  display: block;
-  width: 100%;
-  height: auto;
-  overflow: visible;
-}
-.gfx .ln {
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.5;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-html:not(.js) .gfx *,
-html:not(.js) .gfx {
-  animation: none !important;
-}
-.js .gfx:not(.is-playing) *,
-.js .gfx:not(.is-playing) {
-  animation-play-state: paused !important;
-}
 @media (prefers-reduced-motion: reduce) {
-  .gfx *,
-  .gfx {
-    animation: none !important;
-  }
   *,
   *::before,
   *::after {
@@ -400,4 +438,21 @@ html:not(.js) .gfx {
 ::view-transition-new(root) {
   animation-duration: 0.3s;
   animation-timing-function: var(--ease-brand);
+}
+
+/* ------------------------------------------------------------------------
+   Forced colors (Windows high contrast). Buttons, chips, fields and cards
+   draw their outlines with box-shadow, which this mode removes, so give
+   them real borders there. No effect anywhere else.
+   ------------------------------------------------------------------------ */
+@media (forced-colors: active) {
+  .btn,
+  .chip span,
+  .toggle,
+  .other,
+  input[type='text'],
+  input[type='email'],
+  textarea {
+    border: 1px solid currentColor;
+  }
 }

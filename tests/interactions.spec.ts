@@ -167,17 +167,13 @@ test('contact form validates and submits', async ({ page }) => {
 test.describe('without JavaScript', () => {
   test.use({ javaScriptEnabled: false });
 
-  test('all content is visible and graphics are static', async ({ page }) => {
+  test('all content is visible', async ({ page }) => {
     await page.goto('/');
     await expect(page.locator('h1')).toBeVisible();
     const hidden = await page.$$eval('[data-reveal]', (els) =>
       els.filter((el) => getComputedStyle(el).opacity !== '1').length,
     );
     expect(hidden).toBe(0);
-    const animated = await page.$$eval('.gfx *', (els) =>
-      els.filter((el) => getComputedStyle(el).animationName !== 'none').length,
-    );
-    expect(animated).toBe(0);
   });
 
   test('the partners strip is a static row with no pause button', async ({ page }) => {

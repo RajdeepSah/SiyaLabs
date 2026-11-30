@@ -18,7 +18,7 @@ import Icon from '../ui/Icon.astro';
       </p>
     </div>
 
-    <div class="mt-12 grid gap-x-6 lg:mt-20 lg:grid-cols-12">
+    <div class="mt-(--space-head) grid gap-x-6 lg:grid-cols-12">
       <ol class="border-t border-line lg:col-span-6" data-reveal-stagger>
         {
           services.map((s) => (
@@ -40,11 +40,11 @@ import Icon from '../ui/Icon.astro';
       </ol>
 
       <div class="hidden lg:col-span-6 lg:block" aria-hidden="true">
-        <div class="panel preview" data-services-panel>
+        <div class="panel preview">
           {
             services.map((s, i) => (
               <div class="slide" data-service-slide data-active={i === 0 ? '' : undefined}>
-                <ServiceGraphic service={s} class="slide-gfx" />
+                <ServiceGraphic service={s} sizes="(min-width: 1400px) 620px, 45vw" />
                 <p class="caption">
                   {s.number} — {s.name}
                 </p>
@@ -91,6 +91,7 @@ import Icon from '../ui/Icon.astro';
     font-size: clamp(1.3rem, 1.15rem + 0.6vw, 1.75rem);
     line-height: 1.2;
     letter-spacing: -0.022em;
+    overflow-wrap: break-word;
     transition: color 0.3s ease;
   }
   .short {
@@ -102,6 +103,7 @@ import Icon from '../ui/Icon.astro';
   .row :global(.arrow) {
     width: 1.25rem;
     height: 1.25rem;
+    margin-right: 0.25rem; /* room for the hover nudge inside the row */
     opacity: 0.4;
     transition:
       transform 0.4s var(--ease-brand),
@@ -111,6 +113,19 @@ import Icon from '../ui/Icon.astro';
   .row[data-active] :global(.arrow) {
     opacity: 1;
     transform: translateX(4px);
+  }
+  /* Under 360px: tighter row so long names keep their column. */
+  @media (max-width: 22.4375rem) {
+    .row {
+      gap: 0.875rem;
+    }
+    .icon {
+      width: 2.5rem;
+      height: 2.5rem;
+    }
+    .name {
+      hyphens: auto;
+    }
   }
   @media (min-width: 64rem) {
     .num {
@@ -133,14 +148,11 @@ import Icon from '../ui/Icon.astro';
   .preview {
     position: sticky;
     top: calc(var(--header-h) + 2rem);
-    aspect-ratio: 4 / 3.25;
+    aspect-ratio: 5 / 4;
   }
   .slide {
     position: absolute;
     inset: 0;
-    display: grid;
-    place-items: center;
-    padding: 7% 7% 13%;
     opacity: 0;
     scale: 0.985;
     transition:
@@ -150,9 +162,6 @@ import Icon from '../ui/Icon.astro';
   .slide[data-active] {
     opacity: 1;
     scale: 1;
-  }
-  .slide :global(.slide-gfx) {
-    max-height: 100%;
   }
   .caption {
     position: absolute;

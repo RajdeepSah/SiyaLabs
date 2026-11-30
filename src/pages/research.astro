@@ -4,19 +4,20 @@ import PageHeader from '../components/ui/PageHeader.astro';
 import ClosingCta from '../components/ui/ClosingCta.astro';
 import Icon from '../components/ui/Icon.astro';
 import { publications, research } from '../data/company';
-import { breadcrumbSchema } from '../lib/schema';
+import { founder } from '../data/founder';
+import { scholarlyArticleSchema } from '../lib/schema';
 ---
 
 <BaseLayout
-  title="Research | Siya Labs"
+  title="Research & Publications | Siya Labs"
   description="Research at Siya Labs: exploring current questions, studying new and existing technologies, and writing papers for submission to conferences."
   og="research"
-  schema={[
-    breadcrumbSchema([
-      { name: 'Home', path: '/' },
-      { name: 'Research', path: '/research/' },
-    ]),
+  pageType="CollectionPage"
+  breadcrumbs={[
+    { name: 'Home', path: '/' },
+    { name: 'Research', path: '/research/' },
   ]}
+  page={{ hasPart: publications.map((p) => scholarlyArticleSchema(p)) }}
 >
   <PageHeader
     eyebrow="Research"
@@ -24,7 +25,7 @@ import { breadcrumbSchema } from '../lib/schema';
     lede="Research is part of how Siya Labs works. It keeps us current in a fast-moving field and honest about what technology can and can’t do."
   />
 
-  <section class="section-sm pt-6" aria-label="Our research">
+  <section class="section" aria-label="Our research">
     <div class="container-site">
       <ol class="grid gap-6 lg:grid-cols-3" data-reveal-stagger>
         {
@@ -40,41 +41,49 @@ import { breadcrumbSchema } from '../lib/schema';
     </div>
   </section>
 
-  <section class="section-sm pt-0" aria-labelledby="published-work">
+  <section class="section" aria-labelledby="published-work">
     <div class="container-site">
       <h2 id="published-work" class="eyebrow" data-reveal>Published Work</h2>
       <ul class="mt-8 border-t border-line" data-reveal-stagger>
         {
           publications.map((p) => (
             <li class="pub" data-reveal>
-              <a href={p.href} class="pub-link" rel="noopener" target="_blank">
-                <span class="h3 pub-title">{p.title}</span>
-                <span class="sr-only"> (opens in a new tab)</span>
-              </a>
-              <p class="muted pub-summary mt-4">{p.summary}</p>
-              <p class="mt-5 text-sm">
-                {p.authors.map((a, j) => (
-                  <>
-                    {j > 0 && ', '}
-                    {a === 'Rajdeep Sah' ? <span class="font-medium">{a}</span> : <span class="muted">{a}</span>}
-                  </>
-                ))}
-              </p>
-              <p class="muted mt-1 text-sm">
-                {p.role} · <cite class="not-italic">{p.venue}</cite> · {p.pages}
-              </p>
-              <div class="mt-6 flex flex-wrap gap-3">
-                <a href={p.href} class="btn btn-secondary btn-sm" rel="noopener" target="_blank">
-                  Read the paper <Icon name="arrow-up-right" />
-                  <span class="sr-only">(opens in a new tab)</span>
-                </a>
-                <button type="button" class="btn btn-secondary btn-sm copy-btn" data-copy={p.citation} hidden>
-                  <Icon name="copy" class="copy-icon" />
-                  <Icon name="check" class="copied-icon" />
-                  <span data-copy-label>Copy citation</span>
-                </button>
-                <span class="sr-only" role="status" aria-live="polite" data-copy-status></span>
-              </div>
+              <article id={p.id} aria-labelledby={`${p.id}-title`}>
+                <h3 id={`${p.id}-title`} class="h3 pub-title">
+                  <a href={p.href} class="pub-link" rel="noopener" target="_blank">
+                    {p.title}
+                    <span class="sr-only"> (opens in a new tab)</span>
+                  </a>
+                </h3>
+                <p class="muted pub-summary mt-4">{p.summary}</p>
+                <p class="mt-5 text-sm">
+                  {p.authors.map((a, j) => (
+                    <>
+                      {j > 0 && ', '}
+                      {a === founder.name ? (
+                        <a href="/about/#founder" class="prose-link font-medium">{a}</a>
+                      ) : (
+                        <span class="muted">{a}</span>
+                      )}
+                    </>
+                  ))}
+                </p>
+                <p class="muted mt-1 text-sm">
+                  {p.role} · <cite class="not-italic">{p.venue}</cite> · {p.pages}
+                </p>
+                <div class="mt-6 flex flex-wrap gap-3">
+                  <a href={p.href} class="btn btn-secondary btn-sm" rel="noopener" target="_blank">
+                    Read the paper <Icon name="arrow-up-right" />
+                    <span class="sr-only">(opens in a new tab)</span>
+                  </a>
+                  <button type="button" class="btn btn-secondary btn-sm copy-btn" data-copy={p.citation} hidden>
+                    <Icon name="copy" class="copy-icon" />
+                    <Icon name="check" class="copied-icon" />
+                    <span data-copy-label>Copy citation</span>
+                  </button>
+                  <span class="sr-only" role="status" aria-live="polite" data-copy-status></span>
+                </div>
+              </article>
             </li>
           ))
         }
@@ -104,16 +113,15 @@ import { breadcrumbSchema } from '../lib/schema';
     padding-block: clamp(1.5rem, 1rem + 1.5vw, 2.25rem);
     border-bottom: 1px solid var(--color-line);
   }
-  .pub-link {
-    display: block;
-    text-decoration: none;
-  }
   .pub-title {
     max-width: 48rem;
     text-wrap: pretty;
+  }
+  .pub-link {
+    text-decoration: none;
     transition: color 0.3s var(--ease-brand);
   }
-  .pub-link:hover .pub-title {
+  .pub-link:hover {
     color: var(--color-terracotta);
   }
   .pub-summary {
